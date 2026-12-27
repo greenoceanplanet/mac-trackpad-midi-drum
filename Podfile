@@ -1,5 +1,4 @@
-# Uncomment the next line to define a global platform for your project
-# platform :ios, '9.0'
+platform :osx, '12.0'
 
 target 'Magic Drumpad' do
   # Comment the next line if you're not using Swift and don't want to use dynamic frameworks
@@ -18,4 +17,13 @@ target 'Magic Drumpad' do
     # Pods for testing
   end
 
+end
+
+# Pods ask for macOS versions that current Xcode no longer supports, so use the platform above.
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings.delete 'MACOSX_DEPLOYMENT_TARGET'
+    end
+  end
 end

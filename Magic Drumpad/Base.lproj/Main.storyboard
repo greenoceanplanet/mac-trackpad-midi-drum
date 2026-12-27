@@ -697,33 +697,6 @@
                         <rect key="frame" x="0.0" y="0.0" width="480" height="270"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
-                            <box wantsLayer="YES" boxType="custom" borderWidth="0.0" cornerRadius="3" title="Box" translatesAutoresizingMaskIntoConstraints="NO" id="UlH-Fm-SOT">
-                                <rect key="frame" x="4" y="4" width="472" height="131"/>
-                                <view key="contentView" id="iLk-pr-yGu">
-                                    <rect key="frame" x="0.0" y="0.0" width="472" height="131"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                                <color key="borderColor" red="0.0" green="0.47843137250000001" blue="1" alpha="0.87067121479999998" colorSpace="custom" customColorSpace="sRGB"/>
-                                <color key="fillColor" name="quaternaryLabelColor" catalog="System" colorSpace="catalog"/>
-                            </box>
-                            <box wantsLayer="YES" boxType="custom" borderWidth="0.0" cornerRadius="3" title="Box" translatesAutoresizingMaskIntoConstraints="NO" id="i6D-u0-ncL">
-                                <rect key="frame" x="242" y="139" width="234" height="131"/>
-                                <view key="contentView" id="51Q-eU-RV9">
-                                    <rect key="frame" x="0.0" y="0.0" width="234" height="131"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                                <color key="borderColor" name="controlHighlightColor" catalog="System" colorSpace="catalog"/>
-                                <color key="fillColor" name="quaternaryLabelColor" catalog="System" colorSpace="catalog"/>
-                            </box>
-                            <box wantsLayer="YES" boxType="custom" borderWidth="0.0" cornerRadius="3" title="Box" translatesAutoresizingMaskIntoConstraints="NO" id="eAi-lg-W3O">
-                                <rect key="frame" x="4" y="139" width="234" height="131"/>
-                                <view key="contentView" id="Bdt-aR-xFc">
-                                    <rect key="frame" x="0.0" y="0.0" width="234" height="131"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                                <color key="borderColor" name="controlHighlightColor" catalog="System" colorSpace="catalog"/>
-                                <color key="fillColor" name="quaternaryLabelColor" catalog="System" colorSpace="catalog"/>
-                            </box>
                             <box fixedFrame="YES" boxType="custom" borderType="none" cornerRadius="12" title="Box" transparent="YES" translatesAutoresizingMaskIntoConstraints="NO" id="der-H1-t4P">
                                 <rect key="frame" x="48" y="88" width="25" height="25"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
@@ -781,22 +754,8 @@
                             </button>
                         </subviews>
                         <constraints>
-                            <constraint firstItem="eAi-lg-W3O" firstAttribute="leading" secondItem="m2S-Jp-Qdl" secondAttribute="leading" constant="4" id="044-u6-hhP"/>
-                            <constraint firstAttribute="bottom" secondItem="UlH-Fm-SOT" secondAttribute="bottom" constant="4" id="5u0-D8-9nK"/>
-                            <constraint firstItem="eAi-lg-W3O" firstAttribute="width" secondItem="51Q-eU-RV9" secondAttribute="width" id="B2n-iQ-ZZ2"/>
-                            <constraint firstItem="i6D-u0-ncL" firstAttribute="width" secondItem="Bdt-aR-xFc" secondAttribute="width" id="EFp-HE-9cb"/>
-                            <constraint firstAttribute="trailing" secondItem="UlH-Fm-SOT" secondAttribute="trailing" constant="4" id="FMu-9V-LKG"/>
-                            <constraint firstItem="UlH-Fm-SOT" firstAttribute="top" secondItem="Bdt-aR-xFc" secondAttribute="bottom" constant="4" id="GSy-aU-qAB"/>
-                            <constraint firstItem="UlH-Fm-SOT" firstAttribute="leading" secondItem="m2S-Jp-Qdl" secondAttribute="leading" constant="4" id="HHC-Jo-Vyw"/>
-                            <constraint firstItem="UlH-Fm-SOT" firstAttribute="height" secondItem="51Q-eU-RV9" secondAttribute="height" id="Jii-Jz-woV"/>
-                            <constraint firstItem="i6D-u0-ncL" firstAttribute="leading" secondItem="Bdt-aR-xFc" secondAttribute="trailing" constant="4" id="VHZ-m1-BNd"/>
-                            <constraint firstItem="UlH-Fm-SOT" firstAttribute="top" secondItem="i6D-u0-ncL" secondAttribute="bottom" constant="4" id="ePs-1h-3Z5"/>
-                            <constraint firstAttribute="trailing" secondItem="i6D-u0-ncL" secondAttribute="trailing" constant="4" id="i6c-TX-96F"/>
-                            <constraint firstItem="eAi-lg-W3O" firstAttribute="top" secondItem="m2S-Jp-Qdl" secondAttribute="top" id="kmc-m9-RZC"/>
                             <constraint firstAttribute="bottom" secondItem="gm3-YX-CuU" secondAttribute="bottom" constant="20" id="pYC-vx-9M1"/>
-                            <constraint firstItem="i6D-u0-ncL" firstAttribute="top" secondItem="m2S-Jp-Qdl" secondAttribute="top" id="uF5-gg-nsR"/>
                             <constraint firstItem="gm3-YX-CuU" firstAttribute="centerX" secondItem="m2S-Jp-Qdl" secondAttribute="centerX" id="w4x-6H-dc4"/>
-                            <constraint firstItem="UlH-Fm-SOT" firstAttribute="top" secondItem="eAi-lg-W3O" secondAttribute="bottom" constant="4" id="xLD-Y5-DI7"/>
                         </constraints>
                     </view>
                     <connections>
@@ -806,9 +765,6 @@
                         <outlet property="fingerView4" destination="ZIC-lB-IG1" id="FgZ-gF-UVZ"/>
                         <outlet property="fingerView5" destination="q9h-Xm-FBj" id="uuy-KE-ofG"/>
                         <outlet property="lockButton" destination="gm3-YX-CuU" id="6TT-nq-l13"/>
-                        <outlet property="region1" destination="UlH-Fm-SOT" id="iMQ-tl-hBI"/>
-                        <outlet property="region2" destination="i6D-u0-ncL" id="eRF-g7-hz3"/>
-                        <outlet property="region3" destination="eAi-lg-W3O" id="b8g-Jw-xBl"/>
                     </connections>
                 </viewController>
                 <customObject id="rPt-NT-nkU" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -822,7 +778,7 @@
                     <window key="window" title="Preferences" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" frameAutosaveName="" animationBehavior="default" id="aL0-FT-pX5">
                         <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
                         <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
-                        <rect key="contentRect" x="196" y="240" width="174" height="59"/>
+                        <rect key="contentRect" x="196" y="240" width="198" height="90"/>
                         <rect key="screenRect" x="0.0" y="0.0" width="1440" height="900"/>
                         <connections>
                             <outlet property="delegate" destination="5R0-OS-hlL" id="RK4-BT-aLU"/>
@@ -841,11 +797,11 @@
             <objects>
                 <viewController showSeguePresentationStyle="single" id="a11-kg-Xol" customClass="SettingsController" customModule="Magic_Drumpad" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="WoT-XT-swG">
-                        <rect key="frame" x="0.0" y="0.0" width="158" height="54"/>
+                        <rect key="frame" x="0.0" y="0.0" width="198" height="90"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <button horizontalHuggingPriority="750" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="1lg-Yv-Wai">
-                                <rect key="frame" x="18" y="18" width="122" height="18"/>
+                                <rect key="frame" x="18" y="54" width="162" height="18"/>
                                 <buttonCell key="cell" type="check" title="Send MIDI notes" bezelStyle="regularSquare" imagePosition="left" inset="2" id="vde-vJ-ec2">
                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -854,15 +810,44 @@
                                     <action selector="changeOutput:" target="a11-kg-Xol" id="W4y-oT-lxL"/>
                                 </connections>
                             </button>
+                            <popUpButton verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="sLt-Pu-001">
+                                <rect key="frame" x="17" y="16" width="164" height="25"/>
+                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" id="sLt-Pc-002">
+                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="menu"/>
+                                    <menu key="menu" id="sLt-Mn-003"/>
+                                </popUpButtonCell>
+                                <connections>
+                                    <action selector="changeSlot:" target="a11-kg-Xol" id="sLt-Ac-004"/>
+                                </connections>
+                            </popUpButton>
+                            <popUpButton verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="pLy-Pu-001">
+                                <rect key="frame" x="17" y="16" width="164" height="25"/>
+                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" id="pLy-Pc-002">
+                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="menu"/>
+                                    <menu key="menu" id="pLy-Mn-003"/>
+                                </popUpButtonCell>
+                                <connections>
+                                    <action selector="changeLayout:" target="a11-kg-Xol" id="pLy-Ac-004"/>
+                                </connections>
+                            </popUpButton>
                         </subviews>
                         <constraints>
-                            <constraint firstAttribute="bottom" secondItem="1lg-Yv-Wai" secondAttribute="bottom" constant="20" id="8sP-hV-2Yo"/>
+                            <constraint firstItem="pLy-Pu-001" firstAttribute="top" secondItem="sLt-Pu-001" secondAttribute="bottom" constant="12" id="pLy-C1-005"/>
+                            <constraint firstItem="sLt-Pu-001" firstAttribute="top" secondItem="1lg-Yv-Wai" secondAttribute="bottom" constant="12" id="sLt-C1-005"/>
+                            <constraint firstItem="sLt-Pu-001" firstAttribute="leading" secondItem="WoT-XT-swG" secondAttribute="leading" constant="20" id="sLt-C2-006"/>
+                            <constraint firstAttribute="trailing" secondItem="sLt-Pu-001" secondAttribute="trailing" constant="20" id="sLt-C3-007"/>
+                            <constraint firstItem="pLy-Pu-001" firstAttribute="leading" secondItem="WoT-XT-swG" secondAttribute="leading" constant="20" id="pLy-C2-006"/>
+                            <constraint firstAttribute="trailing" secondItem="pLy-Pu-001" secondAttribute="trailing" constant="20" id="pLy-C3-007"/>
                             <constraint firstItem="1lg-Yv-Wai" firstAttribute="leading" secondItem="WoT-XT-swG" secondAttribute="leading" constant="20" id="bmT-gd-Hdj"/>
                             <constraint firstItem="1lg-Yv-Wai" firstAttribute="top" secondItem="WoT-XT-swG" secondAttribute="top" constant="20" id="gzl-wX-cm5"/>
                             <constraint firstAttribute="trailing" secondItem="1lg-Yv-Wai" secondAttribute="trailing" constant="20" id="nHo-ec-QZq"/>
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="layoutPopup" destination="pLy-Pu-001" id="pLy-Ot-008"/>
+                        <outlet property="slotPopup" destination="sLt-Pu-001" id="sLt-Ot-008"/>
                         <outlet property="midiSwitch" destination="1lg-Yv-Wai" id="VtY-Z7-fqb"/>
                     </connections>
                 </viewController>

@@ -45,7 +45,8 @@ class MidiPlayer: Player {
 	}
 	
 	func play(velocity: Float) {
-		try! sender.sendNoteOnMessage(noteNumber: note, velocity: UInt8(velocity * 127))
+		// A note-on with velocity 0 means note-off in MIDI, so play at least 1.
+		try! sender.sendNoteOnMessage(noteNumber: note, velocity: UInt8(max(1, min(velocity * 127, 127))))
 	}
 	
 	func stop() {

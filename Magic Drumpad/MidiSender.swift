@@ -51,7 +51,8 @@ class MidiSender {
 		guard response == noErr else { throw Error.cannotCreateSource(reason: response) }
 		
 		response = MIDIObjectSetIntegerProperty(virtualOutput, kMIDIPropertyUniqueID, uniqueID)
-		guard response == noErr else { throw Error.cannotSetPortID(reason: response) }
+		// Another running copy may already use this ID. Keep the one the system assigned then.
+		guard response == noErr || response == kMIDIIDNotUnique else { throw Error.cannotSetPortID(reason: response) }
 
 		return virtualOutput
 	}

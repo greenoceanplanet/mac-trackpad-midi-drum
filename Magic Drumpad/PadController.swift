@@ -11,16 +11,33 @@ import M5MultitouchSupport
 
 let escape = "\u{1b}"
 
+/// A pad whose context menu is off while the mouse is locked, because
+/// playing with two fingers also counts as a secondary click.
+class PadView: NSBox {
+	weak var lockButton: NSButton?
+	
+	override func menu(for event: NSEvent) -> NSMenu? {
+		return lockButton?.state == .on ? nil : super.menu(for: event)
+	}
+}
+
 class PadController: NSViewController {
 	@IBOutlet weak var fingerView1: NSBox!
 	@IBOutlet weak var fingerView2: NSBox!
 	@IBOutlet weak var fingerView3: NSBox!
 	@IBOutlet weak var fingerView4: NSBox!
 	@IBOutlet weak var fingerView5: NSBox!
-	@IBOutlet weak var region1: NSBox!
-	@IBOutlet weak var region2: NSBox!
-	@IBOutlet weak var region3: NSBox!
-	var regionMap = [NSBox]()
+	/// The strip of controls above the pads.
+	let bar = NSStackView()
+	let barHeight: CGFloat = 36
+	let slotControl = NSSegmentedControl()
+	let layoutButton = NSPopUpButton(frame: .zero, pullsDown: true)
+	let unlockHint = NSTextField(labelWithString: "Press esc to unlock")
+	
+	/// One view per pad, in the order of `PadLayout.notes`.
+	var padViews = [PadView]()
+	/// The player each finger started. Only used on the touch thread.
+	var playing = [Int32: Player]()
 	@IBOutlet weak var lockButton: NSButton!
 	
 	var touchListener: M5MultitouchListener?
@@ -32,7 +49,6 @@ class PadController: NSViewController {
 	
 	override func viewDidLoad() {
 		super.viewDidLoad()
-		touchListener = M5MultitouchManager.shared()?.addListener(callback: touchHandler)
 		fingerViews = [fingerView1, fingerView2, fingerView3, fingerView4, fingerView5]
 
 		hitAnimation.fromValue = #colorLiteral(red: 0, green: 0.2220619044, blue: 0.4813616071, alpha: 0.3024042694).cgColor
@@ -46,19 +62,187 @@ class PadController: NSViewController {
 		view.wantsRestingTouches = true
 		view.pressureConfiguration = NSPressureConfiguration(pressureBehavior: .primaryClick)
 		
-		regionMap = [
-			region1,
-			region2,
-			region3
-		]
+		buildBar()
+		rebuildPads()
+		addSlotMenu()
+		NotificationCenter.default.addObserver(self, selector: #selector(rebuildPads), name: PadSettings.layoutDidChange, object: nil)
+		touchListener = M5MultitouchManager.shared()?.addListener(callback: touchHandler)
 	}
+	
+	override func viewDidLayout() {
+		super.viewDidLayout()
+		layoutPads()
+	}
+	
+	@objc func rebuildPads() {
+		padViews.forEach { $0.removeFromSuperview() }
+		padViews = PadSettings.shared.layout.notes.enumerated().map { index, note in
+			let box = PadView()
+			box.lockButton = lockButton
+			box.menu = noteMenu(forPad: index, selected: note)
+			box.boxType = .custom
+			box.borderWidth = 0
+			box.cornerRadius = 3
+			box.fillColor = .quaternaryLabelColor
+			box.wantsLayer = true
+			
+			let label = NSTextField(labelWithString: PadLayout.noteNames[note] ?? "\(note)")
+			label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+			label.textColor = .secondaryLabelColor
+			label.translatesAutoresizingMaskIntoConstraints = false
+			box.addSubview(label)
+			NSLayoutConstraint.activate([
+				label.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 6),
+				label.topAnchor.constraint(equalTo: box.topAnchor, constant: 4)
+			])
+			
+			view.addSubview(box, positioned: .below, relativeTo: nil)
+			return box
+		}
+		layoutPads()
+		updateTitle()
+	}
+	
+	override func viewWillAppear() {
+		super.viewWillAppear()
+		updateTitle()
+	}
+	
+	func updateTitle() {
+		let settings = PadSettings.shared
+		view.window?.title = "Drumpad – Slot \(settings.slot + 1)"
+		slotControl.selectedSegment = settings.slot
+		for item in layoutButton.itemArray.dropFirst() {
+			item.state = item.tag == settings.layoutIndex ? .on : .off
+		}
+	}
+	
+	func buildBar() {
+		slotControl.segmentCount = PadSettings.slotCount
+		for slot in 0..<PadSettings.slotCount {
+			slotControl.setLabel("\(slot + 1)", forSegment: slot)
+			slotControl.setToolTip("Slot \(slot + 1) (⌘\(slot + 1))", forSegment: slot)
+		}
+		slotControl.target = self
+		slotControl.action = #selector(selectSlot)
 		
-	func drummer(for point: (x: Float, y: Float)) -> Int {
-		if point.y < 0.5 {
-			return 0
-		} else {
-			return point.x < 0.5 ?
-				2 : 1
+		// The first item of a pull-down button is its face.
+		layoutButton.addItem(withTitle: "")
+		layoutButton.item(at: 0)?.image = icon("square.grid.3x3", "Number of pads")
+		for (index, layout) in PadLayout.all.enumerated() {
+			layoutButton.addItem(withTitle: layout.name)
+			layoutButton.lastItem?.tag = index
+		}
+		layoutButton.imagePosition = .imageOnly
+		layoutButton.toolTip = "Number of pads"
+		layoutButton.target = self
+		layoutButton.action = #selector(selectLayout)
+		
+		lockButton.setButtonType(.pushOnPushOff)
+		lockButton.bezelStyle = .texturedRounded
+		lockButton.imagePosition = .imageOnly
+		showLock(false)
+		
+		let settingsButton = NSButton(image: icon("gearshape", "Settings"), target: self, action: #selector(openSettings))
+		settingsButton.bezelStyle = .texturedRounded
+		settingsButton.toolTip = "Settings (⌘,)"
+		
+		unlockHint.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		unlockHint.textColor = .secondaryLabelColor
+		
+		bar.setViews([slotControl, layoutButton], in: .leading)
+		bar.setViews([unlockHint, lockButton, settingsButton], in: .trailing)
+		bar.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(bar)
+		NSLayoutConstraint.activate([
+			bar.topAnchor.constraint(equalTo: view.topAnchor),
+			bar.heightAnchor.constraint(equalToConstant: barHeight),
+			bar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+			bar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8)
+		])
+	}
+	
+	func icon(_ symbol: String, _ description: String) -> NSImage {
+		return NSImage(systemSymbolName: symbol, accessibilityDescription: description) ?? NSImage()
+	}
+	
+	func showLock(_ locked: Bool) {
+		lockButton.image = locked ? icon("lock.fill", "Unlock mouse") : icon("lock.open", "Lock mouse")
+		lockButton.toolTip = locked ? "Unlock mouse (esc)" : "Lock mouse while playing"
+		lockButton.keyEquivalent = locked ? escape : ""
+		unlockHint.isHidden = !locked
+	}
+	
+	@objc func selectSlot(_ sender: NSSegmentedControl) {
+		PadSettings.shared.slot = sender.selectedSegment
+	}
+	
+	@objc func selectLayout(_ sender: NSPopUpButton) {
+		guard let item = sender.selectedItem, sender.indexOfSelectedItem > 0 else { return }
+		PadSettings.shared.layoutIndex = item.tag
+	}
+	
+	/// Opens the same window as the Preferences menu item.
+	@objc func openSettings() {
+		for menu in NSApp.mainMenu?.items.compactMap({ $0.submenu }) ?? [] {
+			if let index = menu.items.firstIndex(where: { $0.keyEquivalent == "," }) {
+				menu.performActionForItem(at: index)
+				return
+			}
+		}
+	}
+	
+	/// Adds a menu that switches slots with Command-1 and up.
+	func addSlotMenu() {
+		guard let mainMenu = NSApp.mainMenu else { return }
+		let menu = NSMenu(title: "Slot")
+		for slot in 0..<PadSettings.slotCount {
+			let item = menu.addItem(withTitle: "Slot \(slot + 1)", action: #selector(changeSlot), keyEquivalent: "\(slot + 1)")
+			item.target = self
+			item.tag = slot
+		}
+		let menuItem = NSMenuItem(title: "Slot", action: nil, keyEquivalent: "")
+		menuItem.submenu = menu
+		// Keep the Window and Help menus last.
+		mainMenu.insertItem(menuItem, at: max(0, mainMenu.numberOfItems - 2))
+	}
+	
+	@objc func changeSlot(_ sender: NSMenuItem) {
+		PadSettings.shared.slot = sender.tag
+	}
+	
+	func noteMenu(forPad index: Int, selected: UInt8) -> NSMenu {
+		let menu = NSMenu()
+		for (note, title) in PadLayout.noteChoices {
+			let item = menu.addItem(withTitle: title, action: #selector(changeNote), keyEquivalent: "")
+			item.target = self
+			item.tag = Int(note)
+			item.representedObject = index
+			item.state = note == selected ? .on : .off
+		}
+		return menu
+	}
+	
+	@objc func changeNote(_ sender: NSMenuItem) {
+		guard let index = sender.representedObject as? Int else { return }
+		PadSettings.shared.setNote(UInt8(sender.tag), forPad: index)
+	}
+	
+	func layoutPads() {
+		let gap: CGFloat = 4
+		let rows = PadSettings.shared.layout.rows
+		let height = (view.bounds.height - barHeight - gap) / CGFloat(rows.count)
+		var pads = padViews.makeIterator()
+		for (rowIndex, row) in rows.enumerated() {
+			let width = (view.bounds.width - gap) / CGFloat(row.count)
+			for column in row.indices {
+				pads.next()?.frame = CGRect(
+					x: gap + CGFloat(column) * width,
+					y: gap + CGFloat(rowIndex) * height,
+					width: width - gap,
+					height: height - gap
+				)
+			}
 		}
 	}
 	
@@ -68,7 +252,7 @@ class PadController: NSViewController {
 			switch touch.state {
 				case .making: touchBegan(touch: touch)
 				case .touching: DispatchQueue.main.async{ self.touchMoved(touch: touch) }
-				case .leaving: DispatchQueue.main.async{ self.touchEnded(touch: touch) }
+				case .breaking, .leaving: touchEnded(touch: touch)
 				default: break
 			}
 		}
@@ -76,13 +260,17 @@ class PadController: NSViewController {
 	
 	func touchBegan(touch: M5MultitouchTouch) {
 		let size = min(touch.size, 2.5) / 2.5
-		let drummerIndex = drummer(for: (touch.posX, touch.posY))
-		drummers[drummerIndex].play(velocity: size)
+		let pad = PadSettings.shared.pad(x: touch.posX, y: touch.posY)
+		playing.removeValue(forKey: touch.identifier)?.stop()
+		pad.player.play(velocity: size)
+		playing[touch.identifier] = pad.player
 		
 		DispatchQueue.main.async {
 			let x = (self.view.frame.width - self.fingerSize) * CGFloat(touch.posX)
-			let y = (self.view.frame.height - self.fingerSize) * CGFloat(touch.posY)
-			self.regionMap[drummerIndex].layer?.add(size>0.8 ? self.hardHitAnimation:self.hitAnimation, forKey: "backgroundColor")
+			let y = (self.view.frame.height - self.barHeight - self.fingerSize) * CGFloat(touch.posY)
+			if self.padViews.indices.contains(pad.index) {
+				self.padViews[pad.index].layer?.add(size>0.8 ? self.hardHitAnimation:self.hitAnimation, forKey: "backgroundColor")
+			}
 			
 			if let fingerView = self.fingerViews.subtracting(self.visibleFingers.values).first {
 				self.visibleFingers[touch.identifier] = fingerView
@@ -97,15 +285,17 @@ class PadController: NSViewController {
 	func touchMoved(touch: M5MultitouchTouch) {
 		if let fingerView = visibleFingers[touch.identifier] {
 			fingerView.frame.origin.x = (view.frame.width - fingerSize) * CGFloat(touch.posX)
-			fingerView.frame.origin.y = (view.frame.height - fingerSize) * CGFloat(touch.posY)
+			fingerView.frame.origin.y = (view.frame.height - barHeight - fingerSize) * CGFloat(touch.posY)
 		}
 	}
 	
 	func touchEnded(touch: M5MultitouchTouch) {
-		let index = drummer(for: (touch.posX, touch.posY))
-		drummers[index].stop()
-		if let box = visibleFingers.removeValue(forKey: touch.identifier) {
-			hide(fingerBox: box)
+		// Stop the pad that was hit, even if the finger slid onto another one.
+		playing.removeValue(forKey: touch.identifier)?.stop()
+		DispatchQueue.main.async {
+			if let box = self.visibleFingers.removeValue(forKey: touch.identifier) {
+				self.hide(fingerBox: box)
+			}
 		}
 	}
 	
@@ -127,24 +317,20 @@ class PadController: NSViewController {
 		CGDisplayHideCursor(.init(0))
 		CGAssociateMouseAndMouseCursorPosition(0)
 		mousePosition = view.window?.convertToGlobal( NSEvent.mouseLocation ) ?? .zero
-		CGWarpMouseCursorPosition(CGPoint(
-			x: NSEvent.mouseLocation.x,
-			y: view.window?.convertToGlobal(
-				view.window?.convertToScreen(
-					view.convert(lockButton.frame, to: nil)
-				).origin ?? .zero
-			)?.y ?? 100
-		))
-		lockButton.keyEquivalent = escape
-		lockButton.title = "Press escape to unlock mouse"
+		// Rest on the pads, where clicks made while playing do nothing.
+		let padArea = CGRect(x: 0, y: 0, width: view.bounds.width, height: view.bounds.height - barHeight)
+		if let window = view.window,
+			let point = window.convertToGlobal(window.convertPoint(toScreen: view.convert(CGPoint(x: padArea.midX, y: padArea.midY), to: nil))) {
+			CGWarpMouseCursorPosition(point)
+		}
+		showLock(true)
 	}
 	
 	func unlockMouse() {
 		CGWarpMouseCursorPosition(mousePosition)
 		CGDisplayShowCursor(.init(0))
 		CGAssociateMouseAndMouseCursorPosition(1)
-		lockButton.title = "Lock mouse"
-		lockButton.keyEquivalent = ""
+		showLock(false)
 	}
 	
 	deinit {
@@ -154,7 +340,8 @@ class PadController: NSViewController {
 
 extension NSWindow {
 	func convertToGlobal(_ point: CGPoint) -> CGPoint? {
-		if let screen = screen {
+		// Global coordinates start at the top of the primary screen, whichever screen the window is on.
+		if let screen = NSScreen.screens.first {
 			return CGPoint(
 				x: point.x,
 				y: screen.frame.maxY - point.y
@@ -170,4 +357,13 @@ func +(left: CGPoint, right: (x: CGFloat, y: CGFloat)) -> CGPoint {
 		x: left.x + right.x,
 		y: left.y + right.y
 	)
+}
+
+extension PadController: NSMenuItemValidation {
+	func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+		if menuItem.action == #selector(changeSlot) {
+			menuItem.state = menuItem.tag == PadSettings.shared.slot ? .on : .off
+		}
+		return true
+	}
 }
