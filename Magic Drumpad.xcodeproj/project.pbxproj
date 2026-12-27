@@ -43,7 +43,7 @@
 		40B8E66CD33D715CFAEF272F /* Pods_Magic_Drumpad.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Magic_Drumpad.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5110B88561F223B7A8ED9076 /* Pods_Magic_DrumpadTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Magic_DrumpadTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		741F36A21EF86BC800F65538 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		74447AAD1EF6AD7400C428B9 /* Magic Drumpad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Magic Drumpad.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		74447AAD1EF6AD7400C428B9 /* Trackpad MIDI Drum.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Trackpad MIDI Drum.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		74447AB01EF6AD7400C428B9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		74447AB21EF6AD7400C428B9 /* PadController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadController.swift; sourceTree = "<group>"; };
 		74447AB41EF6AD7400C428B9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -122,7 +122,7 @@
 		74447AAE1EF6AD7400C428B9 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				74447AAD1EF6AD7400C428B9 /* Magic Drumpad.app */,
+				74447AAD1EF6AD7400C428B9 /* Trackpad MIDI Drum.app */,
 				74447ABF1EF6AD7400C428B9 /* Magic DrumpadTests.xctest */,
 				74447ACA1EF6AD7400C428B9 /* Magic DrumpadUITests.xctest */,
 			);
@@ -196,7 +196,7 @@
 			);
 			name = "Magic Drumpad";
 			productName = "Magic Drumpad";
-			productReference = 74447AAD1EF6AD7400C428B9 /* Magic Drumpad.app */;
+			productReference = 74447AAD1EF6AD7400C428B9 /* Trackpad MIDI Drum.app */;
 			productType = "com.apple.product-type.application";
 		};
 		74447ABE1EF6AD7400C428B9 /* Magic DrumpadTests */ = {
@@ -571,7 +571,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.devian.Magic-Drumpad";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = Magic_Drumpad;
+				PRODUCT_NAME = "Trackpad MIDI Drum";
 				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
 				SWIFT_SWIFT3_OBJC_INFERENCE = Default;
 				SWIFT_VERSION = 4.2;
@@ -591,7 +592,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.devian.Magic-Drumpad";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = Magic_Drumpad;
+				PRODUCT_NAME = "Trackpad MIDI Drum";
 				SWIFT_SWIFT3_OBJC_INFERENCE = Default;
 				SWIFT_VERSION = 4.2;
 			};
@@ -611,7 +613,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_SWIFT3_OBJC_INFERENCE = On;
 				SWIFT_VERSION = 4.2;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Magic Drumpad.app/Contents/MacOS/Magic Drumpad";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Trackpad MIDI Drum.app/Contents/MacOS/Trackpad MIDI Drum";
 			};
 			name = Debug;
 		};
@@ -629,7 +631,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_SWIFT3_OBJC_INFERENCE = On;
 				SWIFT_VERSION = 4.2;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Magic Drumpad.app/Contents/MacOS/Magic Drumpad";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Trackpad MIDI Drum.app/Contents/MacOS/Trackpad MIDI Drum";
 			};
 			name = Release;
 		};

@@ -110,7 +110,7 @@ class PadController: NSViewController {
 	
 	func updateTitle() {
 		let settings = PadSettings.shared
-		view.window?.title = "Drumpad – Slot \(settings.slot + 1)"
+		view.window?.title = "Trackpad MIDI Drum – Slot \(settings.slot + 1)"
 		slotControl.selectedSegment = settings.slot
 		for item in layoutButton.itemArray.dropFirst() {
 			item.state = item.tag == settings.layoutIndex ? .on : .off

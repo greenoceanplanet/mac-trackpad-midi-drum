@@ -1,10 +1,12 @@
 > This is an improved fork of [Dev1an/Trackpad-Drummer](https://github.com/Dev1an/Trackpad-Drummer).
 
-# Magic Drumpad
+# Trackpad MIDI Drum
 
-Magic Drumpad turns your Mac's trackpad into a MIDI drum pad. Tap the trackpad to play drums in GarageBand or any other app that accepts MIDI input.
+**Mac trackpad MIDI drum controller**
 
-<img src="Art/drumpad-window.png" width="640" alt="The Magic Drumpad window split into 8 pads">
+Trackpad MIDI Drum turns your Mac's trackpad into a MIDI drum pad. Tap the trackpad to play drums in GarageBand or any other app that accepts MIDI input.
+
+<img src="Art/drumpad-window.png" width="640" alt="The Trackpad MIDI Drum window split into 8 pads">
 
 ## What's different from the original
 
@@ -14,21 +16,21 @@ Magic Drumpad turns your Mac's trackpad into a MIDI drum pad. Tap the trackpad t
 - Saves pad counts and sounds in five slots.
 - Puts the main controls in a bar at the top of the window.
 - Sends MIDI by default.
-- Has a new app icon.
+- Has a new name and app icon.
 
 ## Installation
 
 You need a Mac with Apple silicon and macOS 12 or later.
 
-1. Download `Magic-Drumpad-1.3.zip` from the [latest release](https://github.com/greenoceanplanet/Trackpad-Drummer/releases/latest) and unzip it.
-2. Move `Magic Drumpad.app` to your Applications folder and open it.
+1. Download `Trackpad-MIDI-Drum-1.4.zip` from the [latest release](https://github.com/greenoceanplanet/mac-trackpad-midi-drum/releases/latest) and unzip it.
+2. Move `Trackpad MIDI Drum.app` to your Applications folder and open it.
 3. The app isn't notarized by Apple, so macOS blocks it the first time. Go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
 ## Using it with GarageBand
 
-1. Open Magic Drumpad.
+1. Open Trackpad MIDI Drum.
 2. In GarageBand, create a **MIDI (Software Instrument)** track and choose a drum kit from the Library.
-3. Keep that track selected, switch back to the Magic Drumpad window and tap the trackpad.
+3. Keep that track selected, switch back to the Trackpad MIDI Drum window and tap the trackpad.
 
 The more of your finger touches the trackpad, the louder the hit.
 
@@ -56,8 +58,8 @@ xcodebuild -workspace "Magic Drumpad.xcworkspace" -scheme "Magic Drumpad" \
   ENABLE_HARDENED_RUNTIME=NO build
 ```
 
-The app is created at `build/Build/Products/Release/Magic Drumpad.app`. It is ad hoc signed, which is enough to run it on the Mac that built it.
+The app is created at `build/Build/Products/Release/Trackpad MIDI Drum.app`. It is ad hoc signed, which is enough to run it on the Mac that built it.
 
 ## License
 
-[MIT License](License). Magic Drumpad was originally created by Damiaan Dufaux.
+[MIT License](License). Based on Magic Drumpad by Damiaan Dufaux.

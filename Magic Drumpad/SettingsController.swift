@@ -70,7 +70,7 @@ struct PadLayout {
 	]
 }
 
-let midiSender = try! MidiSender(name: "Magic Drumpad")
+let midiSender = try! MidiSender(name: "Trackpad MIDI Drum")
 let soundDrummers = ["drum1", "drum3", "drum2"].map {
 	SoundPlayer(withSound: NSDataAsset(name: $0)!.data)
 }

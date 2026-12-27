@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "74447AAC1EF6AD7400C428B9"
-               BuildableName = "Magic Drumpad.app"
+               BuildableName = "Trackpad MIDI Drum.app"
                BlueprintName = "Magic Drumpad"
                ReferencedContainer = "container:Magic Drumpad.xcodeproj">
             </BuildableReference>
@@ -53,7 +53,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "74447AAC1EF6AD7400C428B9"
-            BuildableName = "Magic Drumpad.app"
+            BuildableName = "Trackpad MIDI Drum.app"
             BlueprintName = "Magic Drumpad"
             ReferencedContainer = "container:Magic Drumpad.xcodeproj">
          </BuildableReference>
@@ -76,7 +76,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "74447AAC1EF6AD7400C428B9"
-            BuildableName = "Magic Drumpad.app"
+            BuildableName = "Trackpad MIDI Drum.app"
             BlueprintName = "Magic Drumpad"
             ReferencedContainer = "container:Magic Drumpad.xcodeproj">
          </BuildableReference>
@@ -95,7 +95,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "74447AAC1EF6AD7400C428B9"
-            BuildableName = "Magic Drumpad.app"
+            BuildableName = "Trackpad MIDI Drum.app"
             BlueprintName = "Magic Drumpad"
             ReferencedContainer = "container:Magic Drumpad.xcodeproj">
          </BuildableReference>
