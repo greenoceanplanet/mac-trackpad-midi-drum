@@ -16,6 +16,14 @@
 - MIDI 출력이 기본으로 켜져 있습니다.
 - 앱 아이콘을 새로 그렸습니다.
 
+## 설치
+
+Apple Silicon(M 시리즈) Mac과 macOS 12 이상이 필요합니다.
+
+1. [릴리즈 페이지](https://github.com/greenoceanplanet/Trackpad-Drummer/releases/latest)에서 `Magic-Drumpad-1.3.zip`을 내려받아 압축을 풉니다.
+2. `Magic Drumpad.app`을 응용 프로그램 폴더로 옮기고 실행합니다.
+3. Apple의 공증을 받지 않은 앱이라 처음에는 실행이 막힙니다. **시스템 설정 > 개인정보 보호 및 보안**에서 **그래도 열기**를 누르면 실행됩니다.
+
 ## GarageBand에서 쓰기
 
 1. Magic Drumpad를 실행합니다.
@@ -38,7 +46,7 @@
 
 ## 빌드
 
-macOS 12 이상에서 실행됩니다. 빌드하려면 Xcode와 [CocoaPods](https://cocoapods.org)가 필요합니다.
+빌드하려면 Xcode와 [CocoaPods](https://cocoapods.org)가 필요합니다.
 
 ```sh
 pod install
