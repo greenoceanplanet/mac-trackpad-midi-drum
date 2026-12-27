@@ -30,9 +30,9 @@ struct PadLayout {
 		PadLayout(id: 0, name: "3 pads", rows: [[36], [40, 46]]),
 		PadLayout(id: 1, name: "4 pads (2 × 2)", rows: [[36, 38], [42, 46]]),
 		PadLayout(id: 2, name: "6 pads (2 × 3)", rows: [[36, 38, 42], [45, 49, 46]]),
-		PadLayout(id: 3, name: "8 pads (2 × 4)", rows: [[38, 36, 46, 42], [49, 48, 47, 51]]),
+		PadLayout(id: 3, name: "8 pads (2 × 4)", rows: [[36, 38, 46, 42], [49, 48, 47, 51]]),
 		PadLayout(id: 5, name: "12 pads (3 × 4)", rows: [
-			[38, 36, 46, 42], [49, 48, 45, 41], [52, 56, 57, 51]
+			[36, 38, 46, 42], [49, 48, 45, 41], [52, 56, 57, 51]
 		]),
 		PadLayout(id: 4, name: "16 pads (4 × 4)", rows: [
 			[36, 37, 38, 39], [40, 41, 42, 43], [44, 45, 46, 47], [48, 49, 50, 51]
@@ -79,6 +79,9 @@ let soundDrummers = ["drum1", "drum3", "drum2"].map {
 class PadSettings {
 	static let shared = PadSettings()
 	static let layoutDidChange = Notification.Name("PadLayoutDidChange")
+	static let appearanceDidChange = Notification.Name("PadAppearanceDidChange")
+	static let nameSizes: ClosedRange<CGFloat> = 10...30
+	static let artOpacities: ClosedRange<CGFloat> = 0.05...1
 	static let slotCount = 5
 
 	private let defaults = UserDefaults.standard
@@ -129,6 +132,47 @@ class PadSettings {
 			reload()
 		}
 	}
+
+	/// Whether the app's windows stay above those of other apps.
+	var alwaysOnTop: Bool {
+		get { return defaults.bool(forKey: "alwaysOnTop") }
+		set { defaults.set(newValue, forKey: "alwaysOnTop") }
+	}
+
+	/// Font size of the names on the pads.
+	var nameSize: CGFloat {
+		get { return number(forKey: "nameSize", default: 14, in: PadSettings.nameSizes) }
+		set { setAppearance(Double(newValue), forKey: "nameSize") }
+	}
+
+	var showsArt: Bool {
+		get { return defaults.object(forKey: "showsArt") as? Bool ?? true }
+		set { setAppearance(newValue, forKey: "showsArt") }
+	}
+
+	/// Faint by default, so that the finger marks and hit colors stand out.
+	var artOpacity: CGFloat {
+		get { return number(forKey: "artOpacity", default: 0.15, in: PadSettings.artOpacities) }
+		set { setAppearance(Double(newValue), forKey: "artOpacity") }
+	}
+
+	private func number(forKey key: String, default value: Double, in range: ClosedRange<CGFloat>) -> CGFloat {
+		let saved = CGFloat(defaults.object(forKey: key) as? Double ?? value)
+		return min(max(saved, range.lowerBound), range.upperBound)
+	}
+
+	private func setAppearance(_ value: Any, forKey key: String) {
+		defaults.set(value, forKey: key)
+		NotificationCenter.default.post(name: PadSettings.appearanceDidChange, object: self)
+	}
+
+	/// The last frame of the main window, in screen coordinates.
+	var windowFrame: CGRect? {
+		get { return defaults.string(forKey: "windowFrame").map { NSRectFromString($0) } }
+		set { defaults.set(newValue.map { NSStringFromRect($0) }, forKey: "windowFrame") }
+	}
+
+	var windowLevel: NSWindow.Level { return alwaysOnTop ? .floating : .normal }
 
 	var layout: PadLayout { return snapshot().layout }
 
@@ -190,13 +234,28 @@ class SettingsController: NSViewController {
 	@IBOutlet weak var layoutPopup: NSPopUpButton!
 	/// One pop-up per pad, arranged like the trackpad.
 	let noteGrid = NSStackView()
+	let nameSizeSlider = NSSlider()
+	let nameSizeLabel = NSTextField(labelWithString: "")
+	let artSwitch = NSButton(checkboxWithTitle: "Show drum pictures", target: nil, action: nil)
+	let artOpacitySlider = NSSlider()
+	let artOpacityLabel = NSTextField(labelWithString: "")
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		noteGrid.orientation = .vertical
 		noteGrid.spacing = 8
 		let resetButton = NSButton(title: "Reset Notes", target: self, action: #selector(resetNotes))
-		for subview in [noteGrid, resetButton] {
+		artSwitch.target = self
+		artSwitch.action = #selector(changeArtVisibility)
+		let appearance = NSGridView(views: [
+			sliderRow("Name size:", nameSizeSlider, nameSizeLabel, range: PadSettings.nameSizes, action: #selector(changeNameSize)),
+			[NSGridCell.emptyContentView, artSwitch],
+			sliderRow("Picture strength:", artOpacitySlider, artOpacityLabel, range: PadSettings.artOpacities, action: #selector(changeArtOpacity))
+		])
+		appearance.rowSpacing = 10
+		appearance.column(at: 0).xPlacement = .trailing
+		appearance.rowAlignment = .firstBaseline
+		for subview in [noteGrid, resetButton, appearance] {
 			subview.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(subview)
 		}
@@ -206,13 +265,27 @@ class SettingsController: NSViewController {
 			noteGrid.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 			resetButton.topAnchor.constraint(equalTo: noteGrid.bottomAnchor, constant: 16),
 			resetButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-			resetButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20)
+			appearance.topAnchor.constraint(equalTo: resetButton.bottomAnchor, constant: 16),
+			appearance.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+			appearance.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20),
+			appearance.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20)
 		])
 		NotificationCenter.default.addObserver(self, selector: #selector(updateControls), name: PadSettings.layoutDidChange, object: nil)
 	}
 
+	func sliderRow(_ title: String, _ slider: NSSlider, _ valueLabel: NSTextField, range: ClosedRange<CGFloat>, action: Selector) -> [NSView] {
+		slider.minValue = Double(range.lowerBound)
+		slider.maxValue = Double(range.upperBound)
+		slider.target = self
+		slider.action = action
+		slider.widthAnchor.constraint(equalToConstant: 160).isActive = true
+		valueLabel.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+		return [NSTextField(labelWithString: title), slider, valueLabel]
+	}
+
 	override func viewWillAppear() {
 		super.viewWillAppear()
+		view.window?.level = PadSettings.shared.windowLevel
 		midiSwitch.state = PadSettings.shared.sendsMidi ? .on : .off
 		slotPopup.removeAllItems()
 		slotPopup.addItems(withTitles: (1...PadSettings.slotCount).map { "Slot \($0)" })
@@ -254,6 +327,31 @@ class SettingsController: NSViewController {
 		PadSettings.shared.setNote(UInt8(sender.selectedTag()), forPad: sender.tag)
 	}
 
+	@objc func changeNameSize(_ sender: NSSlider) {
+		PadSettings.shared.nameSize = CGFloat(sender.doubleValue.rounded())
+		showAppearance()
+	}
+
+	@objc func changeArtVisibility(_ sender: NSButton) {
+		PadSettings.shared.showsArt = sender.state == .on
+		showAppearance()
+	}
+
+	@objc func changeArtOpacity(_ sender: NSSlider) {
+		PadSettings.shared.artOpacity = CGFloat((sender.doubleValue * 100).rounded() / 100)
+		showAppearance()
+	}
+
+	func showAppearance() {
+		let settings = PadSettings.shared
+		nameSizeSlider.doubleValue = Double(settings.nameSize)
+		nameSizeLabel.stringValue = "\(Int(settings.nameSize)) pt"
+		artSwitch.state = settings.showsArt ? .on : .off
+		artOpacitySlider.isEnabled = settings.showsArt
+		artOpacitySlider.doubleValue = Double(settings.artOpacity)
+		artOpacityLabel.stringValue = "\(Int((settings.artOpacity * 100).rounded())) %"
+	}
+
 	@objc func resetNotes() {
 		PadSettings.shared.resetNotes()
 	}
@@ -261,6 +359,7 @@ class SettingsController: NSViewController {
 	/// Shows the current settings, which can also change through the menu bar or a pad's context menu.
 	@objc func updateControls() {
 		slotPopup.selectItem(at: PadSettings.shared.slot)
+		showAppearance()
 		layoutPopup.selectItem(at: PadSettings.shared.layoutIndex)
 		let notes = PadSettings.shared.layout.notes
 		let popups = noteGrid.arrangedSubviews.flatMap { $0.subviews }.compactMap { $0 as? NSPopUpButton }

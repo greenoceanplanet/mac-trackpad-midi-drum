@@ -15,6 +15,8 @@ let escape = "\u{1b}"
 /// playing with two fingers also counts as a secondary click.
 class PadView: NSBox {
 	weak var lockButton: NSButton?
+	weak var nameLabel: NSTextField?
+	weak var artView: PadArtView?
 	
 	override func menu(for event: NSEvent) -> NSMenu? {
 		return lockButton?.state == .on ? nil : super.menu(for: event)
@@ -32,6 +34,7 @@ class PadController: NSViewController {
 	let barHeight: CGFloat = 36
 	let slotControl = NSSegmentedControl()
 	let layoutButton = NSPopUpButton(frame: .zero, pullsDown: true)
+	let pinButton = NSButton()
 	let unlockHint = NSTextField(labelWithString: "Press esc to unlock")
 	
 	/// One view per pad, in the order of `PadLayout.notes`.
@@ -66,6 +69,7 @@ class PadController: NSViewController {
 		rebuildPads()
 		addSlotMenu()
 		NotificationCenter.default.addObserver(self, selector: #selector(rebuildPads), name: PadSettings.layoutDidChange, object: nil)
+		NotificationCenter.default.addObserver(self, selector: #selector(updateAppearance), name: PadSettings.appearanceDidChange, object: nil)
 		touchListener = M5MultitouchManager.shared()?.addListener(callback: touchHandler)
 	}
 	
@@ -86,19 +90,40 @@ class PadController: NSViewController {
 			box.fillColor = .quaternaryLabelColor
 			box.wantsLayer = true
 			
+			if let artView = PadArtView(note: note) {
+				artView.translatesAutoresizingMaskIntoConstraints = false
+				// The image must not keep the pad from shrinking.
+				for axis in [NSLayoutConstraint.Orientation.horizontal, .vertical] {
+					artView.setContentCompressionResistancePriority(.defaultLow, for: axis)
+					artView.setContentHuggingPriority(.defaultLow, for: axis)
+				}
+				box.addSubview(artView)
+				box.artView = artView
+				NSLayoutConstraint.activate([
+					artView.centerXAnchor.constraint(equalTo: box.centerXAnchor),
+					artView.centerYAnchor.constraint(equalTo: box.centerYAnchor),
+					artView.widthAnchor.constraint(equalTo: box.widthAnchor, multiplier: 0.5),
+					artView.heightAnchor.constraint(equalTo: box.heightAnchor, multiplier: 0.5)
+				])
+			}
+			
 			let label = NSTextField(labelWithString: PadLayout.noteNames[note] ?? "\(note)")
-			label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+			box.nameLabel = label
+			label.lineBreakMode = .byTruncatingTail
+			label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 			label.textColor = .secondaryLabelColor
 			label.translatesAutoresizingMaskIntoConstraints = false
 			box.addSubview(label)
 			NSLayoutConstraint.activate([
-				label.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 6),
-				label.topAnchor.constraint(equalTo: box.topAnchor, constant: 4)
+				label.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 8),
+				label.trailingAnchor.constraint(lessThanOrEqualTo: box.trailingAnchor, constant: -4),
+				label.topAnchor.constraint(equalTo: box.topAnchor, constant: 6)
 			])
 			
 			view.addSubview(box, positioned: .below, relativeTo: nil)
 			return box
 		}
+		updateAppearance()
 		layoutPads()
 		updateTitle()
 	}
@@ -106,6 +131,61 @@ class PadController: NSViewController {
 	override func viewWillAppear() {
 		super.viewWillAppear()
 		updateTitle()
+		if !savesWindowFrame {
+			restoreWindowFrame()
+		}
+		updatePin()
+	}
+	
+	@objc func togglePin(_ sender: NSButton) {
+		PadSettings.shared.alwaysOnTop = sender.state == .on
+		updatePin()
+	}
+	
+	func updatePin() {
+		let pinned = PadSettings.shared.alwaysOnTop
+		pinButton.state = pinned ? .on : .off
+		pinButton.image = icon(pinned ? "pin.fill" : "pin", "Always on top")
+		pinButton.toolTip = pinned ? "Always on top: on" : "Always on top: off"
+		view.window?.level = PadSettings.shared.windowLevel
+		// Keep an open settings window from ending up behind this one.
+		for window in NSApp.windows where window.contentViewController is SettingsController {
+			window.level = PadSettings.shared.windowLevel
+		}
+	}
+	
+	override func viewDidAppear() {
+		super.viewDidAppear()
+		guard !savesWindowFrame, let window = view.window else { return }
+		savesWindowFrame = true
+		// Showing the window can move it to the active screen, so put it back before saving starts.
+		restoreWindowFrame()
+		for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification] {
+			NotificationCenter.default.addObserver(self, selector: #selector(saveWindowFrame), name: name, object: window)
+		}
+	}
+	
+	var savesWindowFrame = false
+	
+	@objc func saveWindowFrame() {
+		guard let window = view.window, !window.styleMask.contains(.fullScreen) else { return }
+		PadSettings.shared.windowFrame = window.frame
+	}
+	
+	/// Gives the window its last size and position. AppKit's own frame autosave
+	/// is not used because it moves the window to whichever screen is active.
+	func restoreWindowFrame() {
+		guard let window = view.window, let frame = PadSettings.shared.windowFrame else { return }
+		window.setFrame(frame, display: true)
+		// The title bar must be reachable, even if the screen it was on is gone.
+		let titleBar = CGRect(x: frame.minX, y: frame.maxY - 30, width: frame.width, height: 30)
+		let isReachable = NSScreen.screens.contains {
+			let visible = $0.visibleFrame.intersection(titleBar)
+			return visible.width >= 100 && visible.height >= 15
+		}
+		if !isReachable {
+			window.center()
+		}
 	}
 	
 	func updateTitle() {
@@ -143,6 +223,12 @@ class PadController: NSViewController {
 		lockButton.imagePosition = .imageOnly
 		showLock(false)
 		
+		pinButton.setButtonType(.pushOnPushOff)
+		pinButton.bezelStyle = .texturedRounded
+		pinButton.imagePosition = .imageOnly
+		pinButton.target = self
+		pinButton.action = #selector(togglePin)
+		
 		let settingsButton = NSButton(image: icon("gearshape", "Settings"), target: self, action: #selector(openSettings))
 		settingsButton.bezelStyle = .texturedRounded
 		settingsButton.toolTip = "Settings (⌘,)"
@@ -151,7 +237,7 @@ class PadController: NSViewController {
 		unlockHint.textColor = .secondaryLabelColor
 		
 		bar.setViews([slotControl, layoutButton], in: .leading)
-		bar.setViews([unlockHint, lockButton, settingsButton], in: .trailing)
+		bar.setViews([unlockHint, pinButton, lockButton, settingsButton], in: .trailing)
 		bar.translatesAutoresizingMaskIntoConstraints = false
 		view.addSubview(bar)
 		NSLayoutConstraint.activate([
@@ -226,6 +312,16 @@ class PadController: NSViewController {
 	@objc func changeNote(_ sender: NSMenuItem) {
 		guard let index = sender.representedObject as? Int else { return }
 		PadSettings.shared.setNote(UInt8(sender.tag), forPad: index)
+	}
+	
+	/// Applies the name size and the visibility of the drawings.
+	@objc func updateAppearance() {
+		let settings = PadSettings.shared
+		for pad in padViews {
+			pad.nameLabel?.font = .systemFont(ofSize: settings.nameSize, weight: .medium)
+			pad.artView?.isHidden = !settings.showsArt
+			pad.artView?.alphaValue = settings.artOpacity
+		}
 	}
 	
 	func layoutPads() {

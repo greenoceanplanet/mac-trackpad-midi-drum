@@ -15,6 +15,8 @@ Trackpad MIDI Drum turns your Mac's trackpad into a MIDI drum pad. Tap the track
 - Lets you assign any General MIDI drum sound (notes 35–81) to each pad.
 - Saves pad counts and sounds in five slots.
 - Puts the main controls in a bar at the top of the window.
+- Shows a picture of the drum on each pad, with adjustable strength and name size.
+- Can keep its window on top of other apps, and remembers the window's size and position.
 - Sends MIDI by default.
 - Has a new name and app icon.
 
@@ -22,7 +24,7 @@ Trackpad MIDI Drum turns your Mac's trackpad into a MIDI drum pad. Tap the track
 
 You need a Mac with Apple silicon and macOS 12 or later.
 
-1. Download `Trackpad-MIDI-Drum-1.4.zip` from the [latest release](https://github.com/greenoceanplanet/mac-trackpad-midi-drum/releases/latest) and unzip it.
+1. Download `Trackpad-MIDI-Drum-1.5.zip` from the [latest release](https://github.com/greenoceanplanet/mac-trackpad-midi-drum/releases/latest) and unzip it.
 2. Move `Trackpad MIDI Drum.app` to your Applications folder and open it.
 3. The app isn't notarized by Apple, so macOS blocks it the first time. Go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
@@ -41,10 +43,12 @@ The more of your finger touches the trackpad, the louder the hit.
 | Switch slots | Click 1–5 at the top of the window, or press `⌘1`–`⌘5` |
 | Change the number of pads | Click the grid icon |
 | Change a pad's sound | Right-click the pad |
+| Keep the window on top of other apps | Click the pin icon |
 | Lock the mouse while playing | Click the lock icon; press `esc` to unlock |
+| Change the name size, or fade or hide the drum pictures | Open the settings |
 | Open the settings | Click the gear icon, or press `⌘,` |
 
-Changes are saved to the selected slot right away. macOS can read a two-finger tap as a right-click, so lock the mouse while you play.
+Pad counts and sounds are saved to the selected slot right away. The other settings apply to all slots. macOS can read a two-finger tap as a right-click, so lock the mouse while you play.
 
 ## Building
 
@@ -63,3 +67,5 @@ The app is created at `build/Build/Products/Release/Trackpad MIDI Drum.app`. It 
 ## License
 
 [MIT License](License). Based on Magic Drumpad by Damiaan Dufaux.
+
+The drum pictures are based on [Qlementine Icons](https://github.com/oclero/qlementine-icons), also under the [MIT License](License-Qlementine-Icons.txt).
